@@ -29,6 +29,7 @@ const words = {
   search: ['ID 또는 상태 검색', 'Search by ID or status'],
   noResults: ['검색 결과가 없습니다.', 'No matching sets.'],
   set: ['세트 ID', 'Set ID'],
+  openSet: ['기본 브라우저에서 osu! 비트맵 세트 {0} 열기', 'Open osu! beatmap set {0} in your default browser'],
   difficulties: ['난이도 수', 'Difficulties'],
   ids: ['비트맵 ID', 'Beatmap IDs'],
   status: ['상태', 'Status'],
@@ -236,7 +237,14 @@ function renderTable() {
   for (const {id, maps} of p?.rows || []) {
     const row = document.createElement('tr');
     const ids = maps.join(', ');
-    for (const text of [id, maps.length, ids, t('pending')]) {
+    const link = document.createElement('a');
+    link.className = 'set-link';
+    link.href = `https://osu.ppy.sh/beatmapsets/${id}`;
+    link.textContent = id;
+    link.title = t('openSet', id);
+    link.setAttribute('aria-label', link.title);
+    row.insertCell().append(link);
+    for (const text of [maps.length, ids, t('pending')]) {
       row.insertCell().textContent = text;
     }
     row.lastElementChild.className = 'pending';
@@ -404,6 +412,11 @@ async function init() {
   };
   $('search').oninput = filterRows;
   $('rows').onclick = event => {
+    const link = event.target.closest('a.set-link');
+    if (link) {
+      event.preventDefault();
+      window.runtime.BrowserOpenURL(link.href);
+    }
     $('rows').querySelector('.selected')?.classList.remove('selected');
     event.target.closest('tr')?.classList.add('selected');
   };

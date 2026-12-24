@@ -12,7 +12,7 @@ On Windows, open the `bin` folder and double-click **osu-collector-downloader-gu
 2. Paste the link into the app. If you know the collection ID, you can enter just the number, such as `44`.
 3. Choose where to save your files under **Download folder**. **Download mirror** lets you choose which server to download from. You can leave it at the default.
 4. If **Skip installed** is on, make sure the selected `Songs` folder belongs to your osu!stable installation. If you only use osu!lazer, turn this option off.
-5. Click **Load collection** and review the list. To open the beatmaps automatically after downloading, turn on **Open in osu! when done**.
+5. Click **Load collection** and review the list. Click a **Set ID** to open its osu! beatmap set page in your default browser. To open the beatmaps automatically after downloading, turn on **Open in osu! when done**.
 6. Click **Download all**. To open a beatmap later, click **Open folder** and double-click its `.osz` file.
 
 > **Searching only changes what you see.** Even if your search shows just one song, **Download all** downloads every beatmap set in the queue.

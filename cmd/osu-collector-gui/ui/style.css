@@ -129,7 +129,9 @@ th:nth-child(2) { width: 16%; }
 th:last-child { width: 17%; border-radius: 0 7px 7px 0; }
 :is(th,td):is(:nth-child(2),:last-child) { text-align: center; }
 td { color: #cbc6da; border-bottom: 1px solid #34313f; user-select: text; }
-td:first-child { font-weight: 600; color: var(--ink); }
+.set-link { font-weight: 600; color: #ff9ec6; text-underline-offset: 3px; text-decoration-color: #ff9ec666; }
+.set-link:hover, .set-link:focus-visible { color: #ffc6df; text-decoration-color: currentColor; }
+.set-link:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; border-radius: 2px; }
 tr:hover { background: #2e2b3a; }
 tr.selected { background: #50334b; }
 tr { scroll-margin-top: 40px; }
