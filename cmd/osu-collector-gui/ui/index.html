@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>osu!Collector Downloader</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v1M3 19l2.4-8h17l-2.4 8z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h3m-3 6h3m-3 6h3M11 6h9m-9 6h9m-9 6h9"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+</svg>
+<header>
+  <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="22.5" fill="#4e2942" stroke="#ff8cba" stroke-width="1.8"/>
+    <circle cx="24" cy="24" r="17.8" fill="#ff80b0"/>
+    <path d="M24 14v18m-7-7 7 7 7-7" stroke="#331428" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
+  <h1>osu!Collector <span>Downloader</span></h1>
+  <button id="language" class="subtle lock" title="한국어 / English"><svg><use href="#i-globe"/></svg><span>EN</span></button>
+  <button id="folder"><svg><use href="#i-folder"/></svg><span data-i="folder"></span></button>
+</header>
+<section class="panel settings">
+  <div class="source">
+    <div class="field">
+      <svg><use href="#i-link"/></svg>
+      <input id="url" class="lock" type="search" data-hint="url" spellcheck="false" autocomplete="off" autofocus>
+    </div>
+    <button id="load" class="primary lock"><svg><use href="#i-search"/></svg><span data-i="load"></span></button>
+  </div>
+  <div class="options">
+    <div>
+      <label for="output" data-i="output"></label>
+      <div class="path">
+        <input id="output" class="lock" type="text" spellcheck="false" autocomplete="off">
+        <button id="browseOutput" class="lock" data-tip="chooseOutput"><svg><use href="#i-folder"/></svg></button>
+      </div>
+    </div>
+    <div>
+      <label for="mirror" data-i="mirror"></label>
+      <select id="mirror" class="lock"><option>hinai</option><option>nerinyan</option></select>
+    </div>
+    <div>
+      <label for="interval" data-i="interval"></label>
+      <div class="stepper" data-tip="intervalHelp">
+        <button id="minus" class="lock" aria-label="−">−</button>
+        <input id="interval" class="lock" type="number" required min="2" max="3600" value="2">
+        <button id="plus" class="lock" aria-label="+">+</button>
+      </div>
+    </div>
+    <label class="check" data-tip="videoHelp"><input type="checkbox" class="lock" id="noVideo"><span data-i="noVideo"></span></label>
+  </div>
+  <div class="library">
+    <label class="check" data-tip="skipHelp"><input type="checkbox" class="lock" id="skipInstalled"><span data-i="skip"></span></label>
+    <div class="path">
+      <input type="text" id="songs" class="lock" data-hint="songs" autocomplete="off" spellcheck="false">
+      <button id="browseSongs" class="lock" data-tip="chooseSongs"><svg><use href="#i-folder"/></svg></button>
+    </div>
+    <button id="export" disabled data-tip="exportHelp"><svg><use href="#i-export"/></svg><span data-i="export"></span></button>
+  </div>
+</section>
+<main class="panel">
+  <div class="heading">
+    <svg class="accent"><use href="#i-list"/></svg>
+    <h2 id="title"></h2>
+    <span id="summary"></span>
+    <div class="field" id="filter" hidden>
+      <svg><use href="#i-search"/></svg>
+      <input type="search" id="search" data-hint="search" spellcheck="false" autocomplete="off">
+    </div>
+  </div>
+  <div id="empty">
+    <svg class="art" viewBox="0 0 330 110" aria-hidden="true">
+      <g stroke="#50465f" stroke-linecap="round" stroke-width="3">
+        <path id="wave" d="M6 54v2m9-7v12m9-16v20m9-31v42m9-28v14m9-23v32m9-44v56m9-39v22m9-19v16m9-20v24m9-18v12m9-8v4"/>
+        <use href="#wave" transform="translate(330 0) scale(-1 1)"/>
+      </g>
+      <circle cx="165" cy="55" r="51" stroke="#514059" stroke-width="1.5" fill="none"/>
+      <circle cx="165" cy="55" r="42" fill="#392a41" stroke="#915269" stroke-width="2"/>
+      <g fill="none" stroke="#ff90bc" stroke-width="4" stroke-linejoin="round">
+        <path d="M152 72V41l29-7v31m-29-16 29-7"/>
+      </g>
+      <g fill="#ff90bc">
+        <ellipse cx="146" cy="73" rx="8" ry="6" transform="rotate(-18 146 73)"/>
+        <ellipse cx="175" cy="66" rx="8" ry="6" transform="rotate(-18 175 66)"/>
+        <circle cx="119" cy="19" r="3.4"/><circle cx="221" cy="85" r="2.6"/>
+      </g>
+    </svg>
+    <h3 id="emptyTitle"></h3>
+    <p id="description"></p>
+  </div>
+  <div id="list" hidden>
+    <table>
+      <thead><tr><th data-i="set"></th><th data-i="difficulties"></th><th data-i="ids"></th><th data-i="status"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="noResults" data-i="noResults" hidden></p>
+  </div>
+</main>
+<footer>
+  <div class="progress">
+    <span id="message" role="status"></span>
+    <button id="details" data-i="details" hidden></button>
+    <span id="eta" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span id="etaText"></span>
+    </span>
+    <strong id="counter"></strong>
+  </div>
+  <progress id="bar" value="0" max="1"></progress>
+  <div class="actions">
+    <div class="stats">
+      <span class="downloaded"><i></i><span data-i="downloaded"></span> <b id="saved">0</b></span>
+      <span class="cached"><i></i><span data-i="cached"></span> <b id="existing">0</b></span>
+      <span class="failed"><i></i><span data-i="failed"></span> <b id="failed">0</b></span>
+    </div>
+    <label class="check" data-tip="openHelp"><input type="checkbox" class="lock" id="open"><span data-i="open"></span></label>
+    <button id="stop" hidden><svg><use href="#i-stop"/></svg><span data-i="stop"></span></button>
+    <button id="download" class="primary" disabled><svg><use href="#i-download"/></svg><span data-i="download"></span></button>
+  </div>
+</footer>
+<dialog id="dialog">
+  <h2 data-i="details"></h2>
+  <pre id="errorText"></pre>
+  <form method="dialog"><button class="primary" data-i="close"></button></form>
+</dialog>
+</body>
+</html>

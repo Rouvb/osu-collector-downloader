@@ -1,0 +1,7 @@
+/bin/
+/beatmap/
+*.exe
+*.part
+*.syso
+/settings.json
+.idea/
